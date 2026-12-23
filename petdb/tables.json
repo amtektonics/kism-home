@@ -1,0 +1,28 @@
+{
+  "tables": [
+    {
+      "name": "people",
+      "columns": [
+        { "name": "id", "type": "int", "primary_key": true, "auto_increment": true },
+        { "name": "name", "type": "text", "not_null": true, "unique": true },
+        { "name": "active", "type": "boolean", "not_null": true, "default": "true" },
+        { "name": "created_at", "type": "timestamptz", "not_null": true, "default": "now()" }
+      ]
+    },
+    {
+      "name": "tasks",
+      "columns": [
+        { "name": "id", "type": "int", "primary_key": true, "auto_increment": true },
+        { "name": "name", "type": "text", "not_null": true },
+        { "name": "notes", "type": "text" },
+        { "name": "created_at", "type": "timestamptz", "not_null": true, "default": "now()" },
+        { "name": "due_at", "type": "timestamptz", "not_null": true },
+        { "name": "completed_at", "type": "timestamptz" },
+        { "name": "completed_by", "type": "text" },
+        { "name": "is_repeat", "type": "boolean", "not_null": true, "default": "false" },
+        { "name": "interval_days", "type": "int" },
+        { "name": "parent_task_id", "type": "int" }
+      ]
+    }
+  ]
+}
