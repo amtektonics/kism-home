@@ -14,6 +14,6 @@ flutter run -d windows
 flutter run -d android
 ```
 
-On first launch, enter the PetDB URL or use LAN discovery. Sign in with a PetDB user. Windows is the admin surface: create tasks, manage the people list, and review history. Android tablets can turn on kiosk mode in Settings. Leave kiosk mode with the lock button on the board, then enter the kiosk PIN (default `1234`) or the signed-in PetDB password.
+On first launch, enter the PetDB URL or use LAN discovery. Sign in with a PetDB user. Windows is the admin surface: create tasks, manage the people list, and review history. A new task defaults to a calendar due date, with an optional whole number of days from now. Android tablets can turn on kiosk mode in Settings. Leave kiosk mode with the lock button on the board, then enter the kiosk PIN (default `1234`) or the signed-in PetDB password.
 
 Repeat tasks schedule the next copy from the completion time. A yearly task uses 365 days.

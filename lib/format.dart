@@ -1,3 +1,7 @@
+DateTime dueInDays(int days, [DateTime? now]) {
+  return (now ?? DateTime.now()).add(Duration(days: days));
+}
+
 String formatWhen(DateTime value) {
   final local = value.toLocal();
   final now = DateTime.now();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../format.dart';
 import '../models/task.dart';
 import '../state/app_controller.dart';
 
@@ -14,26 +15,28 @@ class TaskFormScreen extends StatefulWidget {
 }
 
 class _TaskFormScreenState extends State<TaskFormScreen> {
-  late final TextEditingController _name;
-  late final TextEditingController _notes;
-  late final TextEditingController _customDays;
-  late DateTime _due;
-  late bool _repeat;
-  late int _interval;
+  final _name = TextEditingController();
+  final _notes = TextEditingController();
+  final _customDays = TextEditingController();
+  final _daysForward = TextEditingController(text: '7');
+  DateTime _due = DateTime.now().add(const Duration(hours: 1));
+  bool _repeat = false;
+  int _interval = 7;
+  bool _dueInDays = false;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
     final task = widget.task;
-    _name = TextEditingController(text: task?.name ?? '');
-    _notes = TextEditingController(text: task?.notes ?? '');
+    _name.text = task?.name ?? '';
+    _notes.text = task?.notes ?? '';
+    _dueInDays = false;
+    _daysForward.text = '7';
     _due = task?.dueAt.toLocal() ?? DateTime.now().add(const Duration(hours: 1));
     _repeat = task?.isRepeat ?? false;
     _interval = task?.intervalDays ?? 7;
-    _customDays = TextEditingController(
-      text: intervalPresets.contains(_interval) ? '' : '$_interval',
-    );
+    _customDays.text = intervalPresets.contains(_interval) ? '' : '$_interval';
   }
 
   @override
@@ -41,7 +44,21 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     _name.dispose();
     _notes.dispose();
     _customDays.dispose();
+    _daysForward.dispose();
     super.dispose();
+  }
+
+  int? get _parsedDaysForward {
+    final days = int.tryParse(_daysForward.text.trim());
+    if (days == null || days < 0) return null;
+    return days;
+  }
+
+  DateTime get _resolvedDue {
+    if (!_dueInDays) return _due;
+    final days = _parsedDaysForward;
+    if (days == null) return _due;
+    return dueInDays(days);
   }
 
   Future<void> _pickDue() async {
@@ -78,13 +95,20 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       );
       return;
     }
+    if (_dueInDays && _parsedDaysForward == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a whole number of days, 0 or more')),
+      );
+      return;
+    }
+    final dueAt = _resolvedDue;
     setState(() => _saving = true);
     try {
       if (widget.task == null) {
         await widget.controller.createTask(
           name: name,
           notes: _notes.text.trim(),
-          dueAt: _due,
+          dueAt: dueAt,
           isRepeat: _repeat,
           intervalDays: _repeat ? interval : null,
         );
@@ -93,7 +117,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           id: widget.task!.id,
           name: name,
           notes: _notes.text.trim(),
-          dueAt: _due,
+          dueAt: dueAt,
           isRepeat: _repeat,
           intervalDays: _repeat ? interval : null,
         );
@@ -128,13 +152,49 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
             decoration: const InputDecoration(labelText: 'Notes', border: OutlineInputBorder()),
           ),
           const SizedBox(height: 12),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Due'),
-            subtitle: Text(_due.toLocal().toString()),
-            trailing: const Icon(Icons.event),
-            onTap: _pickDue,
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, label: Text('Calendar'), icon: Icon(Icons.event)),
+              ButtonSegment(value: true, label: Text('In days'), icon: Icon(Icons.timelapse)),
+            ],
+            selected: {_dueInDays},
+            onSelectionChanged: (value) {
+              setState(() {
+                _dueInDays = value.first;
+                if (_dueInDays) {
+                  final days = _parsedDaysForward ?? 7;
+                  _daysForward.text = '$days';
+                  _due = dueInDays(days);
+                }
+              });
+            },
           ),
+          const SizedBox(height: 12),
+          if (_dueInDays) ...[
+            TextField(
+              controller: _daysForward,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Due in days',
+                helperText: '0 means due now. 7 means due one week from now.',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _parsedDaysForward == null
+                  ? 'Enter a whole number of days.'
+                  : 'Due ${formatWhen(_resolvedDue)}',
+            ),
+          ] else
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Due'),
+              subtitle: Text(formatWhen(_due)),
+              trailing: const Icon(Icons.event),
+              onTap: _pickDue,
+            ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Repeat after completion'),
