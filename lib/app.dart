@@ -35,6 +35,7 @@ class _KismAppState extends State<KismApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Kism Home',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -47,7 +48,8 @@ class _KismAppState extends State<KismApp> {
         listenable: _controller,
         builder: (context, _) {
           if (!_controller.ready) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            return const Scaffold(
+                body: Center(child: CircularProgressIndicator()));
           }
           if (!_controller.isConfigured) {
             return SetupScreen(controller: _controller);
