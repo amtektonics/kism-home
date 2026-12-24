@@ -2,15 +2,23 @@
   "queries": [
     {
       "name": "open_tasks",
-      "sql": "SELECT id, name, notes, created_at, due_at, is_repeat, interval_days, parent_task_id FROM tasks WHERE completed_at IS NULL ORDER BY due_at ASC, id ASC"
+      "sql": "SELECT id, name, notes, created_at, due_at, is_repeat, interval_days, parent_task_id, group_id FROM tasks WHERE completed_at IS NULL ORDER BY due_at ASC, id ASC"
     },
     {
       "name": "completed_tasks",
-      "sql": "SELECT id, name, notes, created_at, due_at, completed_at, completed_by, is_repeat, interval_days, parent_task_id FROM tasks WHERE completed_at IS NOT NULL ORDER BY completed_at DESC, id DESC"
+      "sql": "SELECT id, name, notes, created_at, due_at, completed_at, completed_by, is_repeat, interval_days, parent_task_id, group_id FROM tasks WHERE completed_at IS NOT NULL ORDER BY completed_at DESC, id DESC"
     },
     {
       "name": "active_people",
       "sql": "SELECT id, name FROM people WHERE active ORDER BY name ASC, id ASC"
+    },
+    {
+      "name": "active_groups",
+      "sql": "SELECT id, name FROM groups WHERE active ORDER BY name ASC, id ASC"
+    },
+    {
+      "name": "person_group_links",
+      "sql": "SELECT person_id, group_id FROM person_groups ORDER BY person_id ASC, group_id ASC"
     }
   ]
 }

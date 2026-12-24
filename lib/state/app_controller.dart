@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/group.dart';
 import '../models/person.dart';
 import '../models/task.dart';
 import '../petdb/client.dart';
@@ -24,10 +25,12 @@ class AppController extends ChangeNotifier {
   bool kioskMode = false;
   String kioskPin = '1234';
   bool adminUnlocked = false;
+  int? displayGroupId;
 
   List<MaintenanceTask> openTasks = const [];
   List<MaintenanceTask> completedTasks = const [];
   List<Person> people = const [];
+  List<PersonGroup> groups = const [];
   List<DiscoveredServer> discovered = const [];
 
   PetDbClient? _client;
@@ -39,13 +42,36 @@ class AppController extends ChangeNotifier {
   bool get isLoggedIn => _session != null && _client?.token != null;
   bool get showAdmin => !kioskMode || adminUnlocked;
 
+  List<MaintenanceTask> get visibleOpenTasks => openTasks
+      .where((task) => taskVisibleForGroup(task.groupId, displayGroupId))
+      .toList();
+
+  List<MaintenanceTask> get visibleCompletedTasks => completedTasks
+      .where((task) => taskVisibleForGroup(task.groupId, displayGroupId))
+      .toList();
+
   GlanceBoard glance([DateTime? now]) =>
+      groupOpenTasks(visibleOpenTasks, now ?? DateTime.now());
+
+  GlanceBoard adminBoard([DateTime? now]) =>
       groupOpenTasks(openTasks, now ?? DateTime.now());
+
+  String get displayGroupLabel => groupLabel(displayGroupId, groups);
+
+  String taskGroupLabel(MaintenanceTask task) => groupLabel(task.groupId, groups);
+
+  List<Person> peopleForTask(MaintenanceTask task) {
+    final groupId = task.groupId ?? displayGroupId;
+    if (groupId == null) return people;
+    final matched = people.where((person) => person.groupIds.contains(groupId)).toList();
+    return matched.isEmpty ? people : matched;
+  }
 
   Future<void> start() async {
     baseUrl = await _store.readUrl();
     kioskMode = await _store.readKioskMode();
     kioskPin = await _store.readKioskPin();
+    displayGroupId = await _store.readDisplayGroupId();
     await applyKioskChrome(kioskMode);
     final session = await _store.readSession();
     if (isConfigured && session != null) {
@@ -132,6 +158,7 @@ class AppController extends ChangeNotifier {
     openTasks = const [];
     completedTasks = const [];
     people = const [];
+    groups = const [];
     adminUnlocked = false;
     await _store.clearSession();
     notifyListeners();
@@ -145,6 +172,7 @@ class AppController extends ChangeNotifier {
       openTasks = await api.openTasks();
       completedTasks = await api.completedTasks();
       people = await api.people();
+      groups = await api.groups();
       error = null;
     } on PetDbAuthException {
       await logout();
@@ -165,6 +193,7 @@ class AppController extends ChangeNotifier {
     required DateTime dueAt,
     required bool isRepeat,
     int? intervalDays,
+    int? groupId,
   }) async {
     await _runWrite(() => _api!.createTask(
           name: name,
@@ -172,6 +201,7 @@ class AppController extends ChangeNotifier {
           dueAt: dueAt,
           isRepeat: isRepeat,
           intervalDays: intervalDays,
+          groupId: groupId,
         ));
   }
 
@@ -182,6 +212,7 @@ class AppController extends ChangeNotifier {
     required DateTime dueAt,
     required bool isRepeat,
     int? intervalDays,
+    int? groupId,
   }) async {
     await _runWrite(() => _api!.updateTask(
           id: id,
@@ -190,6 +221,7 @@ class AppController extends ChangeNotifier {
           dueAt: dueAt,
           isRepeat: isRepeat,
           intervalDays: intervalDays,
+          groupId: groupId,
         ));
   }
 
@@ -199,6 +231,27 @@ class AppController extends ChangeNotifier {
 
   Future<void> deactivatePerson(Person person) async {
     await _runWrite(() => _api!.setPersonActive(person.id, false));
+  }
+
+  Future<void> createGroup(String name) async {
+    await _runWrite(() => _api!.createGroup(name));
+  }
+
+  Future<void> deactivateGroup(PersonGroup group) async {
+    await _runWrite(() => _api!.setGroupActive(group.id, false));
+    if (displayGroupId == group.id) {
+      await setDisplayGroupId(null);
+    }
+  }
+
+  Future<void> setPersonGroups(Person person, List<int> groupIds) async {
+    await _runWrite(() => _api!.setPersonGroups(person.id, groupIds));
+  }
+
+  Future<void> setDisplayGroupId(int? groupId) async {
+    displayGroupId = groupId;
+    await _store.writeDisplayGroupId(groupId);
+    notifyListeners();
   }
 
   Future<void> setKioskMode(bool enabled) async {

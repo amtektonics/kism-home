@@ -9,6 +9,7 @@ class SessionStore {
   static const _urlKey = 'petdb_url';
   static const _kioskKey = 'kiosk_mode';
   static const _pinKey = 'kiosk_pin';
+  static const _groupFilterKey = 'display_group_id';
   static const _tokenKey = 'petdb_token';
   static const _usernameKey = 'petdb_username';
   static const _passwordKey = 'petdb_password';
@@ -44,6 +45,20 @@ class SessionStore {
   Future<void> writeKioskPin(String pin) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_pinKey, pin);
+  }
+
+  Future<int?> readDisplayGroupId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_groupFilterKey);
+  }
+
+  Future<void> writeDisplayGroupId(int? groupId) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (groupId == null) {
+      await prefs.remove(_groupFilterKey);
+    } else {
+      await prefs.setInt(_groupFilterKey, groupId);
+    }
   }
 
   Future<StoredSession?> readSession() async {

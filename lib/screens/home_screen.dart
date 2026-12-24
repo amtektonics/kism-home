@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../state/app_controller.dart';
 import '../widgets/task_tile.dart';
+import 'groups_screen.dart';
 import 'history_screen.dart';
 import 'people_screen.dart';
 import 'settings_screen.dart';
@@ -41,7 +42,11 @@ class HomeScreen extends StatelessWidget {
         final kiosk = controller.kioskMode;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Kism Home'),
+            title: Text(
+              controller.displayGroupId == null
+                  ? 'Kism Home'
+                  : 'Kism Home · ${controller.displayGroupLabel}',
+            ),
             actions: [
               if (kiosk)
                 IconButton(
@@ -59,6 +64,11 @@ class HomeScreen extends StatelessWidget {
                   tooltip: 'People',
                   onPressed: () => _open(context, PeopleScreen(controller: controller)),
                   icon: const Icon(Icons.people_outline),
+                ),
+                IconButton(
+                  tooltip: 'Groups',
+                  onPressed: () => _open(context, GroupsScreen(controller: controller)),
+                  icon: const Icon(Icons.groups_outlined),
                 ),
                 IconButton(
                   tooltip: 'History',
@@ -177,6 +187,7 @@ class HomeScreen extends StatelessWidget {
             now: now,
             large: kiosk,
             overdue: overdue,
+            groupName: controller.taskGroupLabel(task),
             onTap: () => _open(
               context,
               TaskDetailScreen(controller: controller, task: task),

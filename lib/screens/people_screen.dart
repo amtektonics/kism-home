@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models/group.dart';
+import '../models/person.dart';
 import '../state/app_controller.dart';
 
 class PeopleScreen extends StatelessWidget {
@@ -36,6 +38,62 @@ class PeopleScreen extends StatelessWidget {
     name.dispose();
   }
 
+  Future<void> _editGroups(BuildContext context, Person person) async {
+    final selected = {...person.groupIds};
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) => AlertDialog(
+            title: Text('Groups for ${person.name}'),
+            content: SizedBox(
+              width: 360,
+              child: controller.groups.isEmpty
+                  ? const Text('Create a group first.')
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final group in controller.groups)
+                          CheckboxListTile(
+                            value: selected.contains(group.id),
+                            title: Text(group.name),
+                            onChanged: (checked) {
+                              setState(() {
+                                if (checked == true) {
+                                  selected.add(group.id);
+                                } else {
+                                  selected.remove(group.id);
+                                }
+                              });
+                            },
+                          ),
+                      ],
+                    ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+              FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save')),
+            ],
+          ),
+        );
+      },
+    );
+    if (ok == true) {
+      try {
+        await controller.setPersonGroups(person, selected.toList());
+      } catch (err) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$err')));
+        }
+      }
+    }
+  }
+
+  String _groupNames(Person person) {
+    if (person.groupIds.isEmpty) return 'No groups';
+    return person.groupIds.map((id) => groupLabel(id, controller.groups)).join(', ');
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -54,6 +112,8 @@ class PeopleScreen extends StatelessWidget {
               for (final person in controller.people)
                 ListTile(
                   title: Text(person.name),
+                  subtitle: Text(_groupNames(person)),
+                  onTap: () => _editGroups(context, person),
                   trailing: IconButton(
                     tooltip: 'Remove from picker',
                     onPressed: () => controller.deactivatePerson(person),

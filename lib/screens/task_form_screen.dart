@@ -23,6 +23,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   bool _repeat = false;
   int _interval = 7;
   bool _dueInDays = false;
+  int? _groupId;
   bool _saving = false;
 
   @override
@@ -37,6 +38,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     _repeat = task?.isRepeat ?? false;
     _interval = task?.intervalDays ?? 7;
     _customDays.text = intervalPresets.contains(_interval) ? '' : '$_interval';
+    _groupId = task?.groupId;
   }
 
   @override
@@ -111,6 +113,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           dueAt: dueAt,
           isRepeat: _repeat,
           intervalDays: _repeat ? interval : null,
+          groupId: _groupId,
         );
       } else {
         await widget.controller.updateTask(
@@ -120,6 +123,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           dueAt: dueAt,
           isRepeat: _repeat,
           intervalDays: _repeat ? interval : null,
+          groupId: _groupId,
         );
       }
       if (!mounted) return;
@@ -135,6 +139,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   @override
   Widget build(BuildContext context) {
     final custom = _repeat && !intervalPresets.contains(_interval);
+    final groups = widget.controller.groups;
+    final missingGroup = _groupId != null && groups.every((group) => group.id != _groupId);
     return Scaffold(
       appBar: AppBar(title: Text(widget.task == null ? 'New task' : 'Edit task')),
       body: ListView(
@@ -195,6 +201,25 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               trailing: const Icon(Icons.event),
               onTap: _pickDue,
             ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<int?>(
+            value: _groupId,
+            decoration: const InputDecoration(
+              labelText: 'Assigned to',
+              border: OutlineInputBorder(),
+            ),
+            items: [
+              const DropdownMenuItem<int?>(value: null, child: Text('All groups')),
+              if (missingGroup)
+                DropdownMenuItem<int?>(
+                  value: _groupId,
+                  child: Text(widget.controller.taskGroupLabel(widget.task!)),
+                ),
+              for (final group in groups)
+                DropdownMenuItem<int?>(value: group.id, child: Text(group.name)),
+            ],
+            onChanged: (value) => setState(() => _groupId = value),
+          ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Repeat after completion'),

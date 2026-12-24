@@ -54,6 +54,27 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Signed in as'),
                 subtitle: Text(controller.username ?? ''),
               ),
+              ListTile(
+                title: const Text('Display group'),
+                subtitle: Text(
+                  controller.displayGroupId == null
+                      ? 'Showing tasks for all groups'
+                      : 'Showing ${controller.displayGroupLabel} and tasks for all groups',
+                ),
+              ),
+              RadioListTile<int?>(
+                title: const Text('All groups'),
+                value: null,
+                groupValue: controller.displayGroupId,
+                onChanged: controller.setDisplayGroupId,
+              ),
+              for (final group in controller.groups)
+                RadioListTile<int?>(
+                  title: Text(group.name),
+                  value: group.id,
+                  groupValue: controller.displayGroupId,
+                  onChanged: controller.setDisplayGroupId,
+                ),
               SwitchListTile(
                 title: const Text('Kiosk mode'),
                 subtitle: const Text('Fullscreen board, keep screen on. Exit with the lock button, PIN, or account password.'),

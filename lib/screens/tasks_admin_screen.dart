@@ -17,7 +17,7 @@ class TasksAdminScreen extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final now = DateTime.now();
-        final board = controller.glance(now);
+        final board = controller.adminBoard(now);
         return Scaffold(
           appBar: AppBar(title: const Text('All open tasks')),
           floatingActionButton: FloatingActionButton(
@@ -61,6 +61,7 @@ class TasksAdminScreen extends StatelessWidget {
             task: task,
             now: now,
             overdue: overdue,
+            groupName: controller.taskGroupLabel(task),
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(

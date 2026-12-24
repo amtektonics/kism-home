@@ -15,7 +15,7 @@ class HistoryScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final tasks = controller.completedTasks;
+        final tasks = controller.visibleCompletedTasks;
         return Scaffold(
           appBar: AppBar(title: const Text('History')),
           body: tasks.isEmpty
@@ -31,6 +31,7 @@ class HistoryScreen extends StatelessWidget {
                           if (task.completedBy != null) task.completedBy,
                           if (task.completedAt != null) formatWhen(task.completedAt!),
                           task.isRepeat ? intervalLabel(task.intervalDays) : 'One-time',
+                          controller.taskGroupLabel(task),
                         ].join(' · '),
                       ),
                       onTap: () {

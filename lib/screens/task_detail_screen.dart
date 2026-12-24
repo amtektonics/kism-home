@@ -46,6 +46,7 @@ class TaskDetailScreen extends StatelessWidget {
               _row('Due', formatWhen(current.dueAt)),
               _row('Created', formatWhen(current.createdAt)),
               _row('Kind', current.isRepeat ? intervalLabel(current.intervalDays) : 'One-time'),
+              _row('Assigned to', controller.taskGroupLabel(current)),
               if (current.notes != null) _row('Notes', current.notes!),
               if (current.completedBy != null) _row('Finished by', current.completedBy!),
               if (current.completedAt != null) _row('Finished', formatWhen(current.completedAt!)),

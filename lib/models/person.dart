@@ -1,8 +1,21 @@
 class Person {
-  const Person({required this.id, required this.name});
+  const Person({
+    required this.id,
+    required this.name,
+    this.groupIds = const [],
+  });
 
   final int id;
   final String name;
+  final List<int> groupIds;
+
+  Person copyWith({List<int>? groupIds}) {
+    return Person(
+      id: id,
+      name: name,
+      groupIds: groupIds ?? this.groupIds,
+    );
+  }
 
   factory Person.fromRow(Map<String, dynamic> row) {
     return Person(

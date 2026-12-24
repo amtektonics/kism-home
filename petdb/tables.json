@@ -10,6 +10,23 @@
       ]
     },
     {
+      "name": "groups",
+      "columns": [
+        { "name": "id", "type": "int", "primary_key": true, "auto_increment": true },
+        { "name": "name", "type": "text", "not_null": true, "unique": true },
+        { "name": "active", "type": "boolean", "not_null": true, "default": "true" },
+        { "name": "created_at", "type": "timestamptz", "not_null": true, "default": "now()" }
+      ]
+    },
+    {
+      "name": "person_groups",
+      "columns": [
+        { "name": "id", "type": "int", "primary_key": true, "auto_increment": true },
+        { "name": "person_id", "type": "int", "not_null": true },
+        { "name": "group_id", "type": "int", "not_null": true }
+      ]
+    },
+    {
       "name": "tasks",
       "columns": [
         { "name": "id", "type": "int", "primary_key": true, "auto_increment": true },
@@ -21,7 +38,8 @@
         { "name": "completed_by", "type": "text" },
         { "name": "is_repeat", "type": "boolean", "not_null": true, "default": "false" },
         { "name": "interval_days", "type": "int" },
-        { "name": "parent_task_id", "type": "int" }
+        { "name": "parent_task_id", "type": "int" },
+        { "name": "group_id", "type": "int" }
       ]
     }
   ]

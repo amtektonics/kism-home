@@ -11,6 +11,7 @@ class TaskTile extends StatelessWidget {
     required this.onTap,
     this.large = false,
     this.overdue = false,
+    this.groupName,
   });
 
   final MaintenanceTask task;
@@ -18,6 +19,7 @@ class TaskTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool large;
   final bool overdue;
+  final String? groupName;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +63,10 @@ class TaskTile extends StatelessWidget {
                         fontSize: large ? 18 : 14,
                       ),
                     ),
+                    if (groupName != null) ...[
+                      const SizedBox(height: 4),
+                      Text(groupName!),
+                    ],
                     if (task.notes != null) ...[
                       const SizedBox(height: 4),
                       Text(

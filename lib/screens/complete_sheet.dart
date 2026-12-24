@@ -69,7 +69,7 @@ class _CompleteSheetState extends State<CompleteSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final people = widget.controller.people;
+    final people = widget.controller.peopleForTask(widget.task);
     final large = widget.controller.kioskMode;
     return Padding(
       padding: EdgeInsets.only(

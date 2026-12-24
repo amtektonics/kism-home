@@ -1,3 +1,4 @@
+import '../models/group.dart';
 import '../models/person.dart';
 import '../models/task.dart';
 import 'client.dart';
@@ -8,13 +9,22 @@ class MaintenanceApi {
 
   final PetDbClient client;
 
-  static const requiredQueries = ['open_tasks', 'completed_tasks', 'active_people'];
+  static const requiredQueries = [
+    'open_tasks',
+    'completed_tasks',
+    'active_people',
+    'active_groups',
+    'person_group_links',
+  ];
   static const requiredFunctions = [
     'create_task',
     'update_task',
     'complete_task',
     'add_person',
     'set_person_active',
+    'create_group',
+    'set_group_active',
+    'set_person_groups',
   ];
 
   Future<void> ensureContract() async {
@@ -47,7 +57,24 @@ class MaintenanceApi {
 
   Future<List<Person>> people() async {
     final rows = await client.queryAll('active_people');
-    return rows.map(Person.fromRow).toList();
+    final links = await personGroupLinks();
+    return rows.map(Person.fromRow).map((person) {
+      final groupIds = links
+          .where((link) => link.personId == person.id)
+          .map((link) => link.groupId)
+          .toList();
+      return person.copyWith(groupIds: groupIds);
+    }).toList();
+  }
+
+  Future<List<PersonGroup>> groups() async {
+    final rows = await client.queryAll('active_groups');
+    return rows.map(PersonGroup.fromRow).toList();
+  }
+
+  Future<List<PersonGroupLink>> personGroupLinks() async {
+    final rows = await client.queryAll('person_group_links');
+    return rows.map(PersonGroupLink.fromRow).toList();
   }
 
   Future<int> createTask({
@@ -56,6 +83,7 @@ class MaintenanceApi {
     required DateTime dueAt,
     required bool isRepeat,
     int? intervalDays,
+    int? groupId,
   }) async {
     final rows = await client.callFunction('create_task', {
       'p_name': name,
@@ -63,6 +91,7 @@ class MaintenanceApi {
       'p_due_at': dueAt.toUtc().toIso8601String(),
       'p_is_repeat': isRepeat,
       'p_interval_days': isRepeat ? intervalDays : null,
+      'p_group_id': groupId,
     });
     return asInt(rows.first['id']);
   }
@@ -74,6 +103,7 @@ class MaintenanceApi {
     required DateTime dueAt,
     required bool isRepeat,
     int? intervalDays,
+    int? groupId,
   }) async {
     await client.callFunction('update_task', {
       'p_id': id,
@@ -82,6 +112,7 @@ class MaintenanceApi {
       'p_due_at': dueAt.toUtc().toIso8601String(),
       'p_is_repeat': isRepeat,
       'p_interval_days': isRepeat ? intervalDays : null,
+      'p_group_id': groupId,
     });
   }
 
@@ -103,6 +134,24 @@ class MaintenanceApi {
     await client.callFunction('set_person_active', {
       'p_id': id,
       'p_active': active,
+    });
+  }
+
+  Future<void> createGroup(String name) async {
+    await client.callFunction('create_group', {'p_name': name});
+  }
+
+  Future<void> setGroupActive(int id, bool active) async {
+    await client.callFunction('set_group_active', {
+      'p_id': id,
+      'p_active': active,
+    });
+  }
+
+  Future<void> setPersonGroups(int personId, List<int> groupIds) async {
+    await client.callFunction('set_person_groups', {
+      'p_person_id': personId,
+      'p_group_ids': '{${groupIds.join(',')}}',
     });
   }
 }

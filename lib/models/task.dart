@@ -12,6 +12,7 @@ class MaintenanceTask {
     this.completedBy,
     this.intervalDays,
     this.parentTaskId,
+    this.groupId,
   });
 
   final int id;
@@ -24,6 +25,7 @@ class MaintenanceTask {
   final bool isRepeat;
   final int? intervalDays;
   final int? parentTaskId;
+  final int? groupId;
 
   bool get isOpen => completedAt == null;
 
@@ -43,6 +45,7 @@ class MaintenanceTask {
       isRepeat: asBool(row['is_repeat']),
       intervalDays: asIntOrNull(row['interval_days']),
       parentTaskId: asIntOrNull(row['parent_task_id']),
+      groupId: asIntOrNull(row['group_id']),
     );
   }
 }
