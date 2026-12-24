@@ -203,7 +203,8 @@ class AppController extends ChangeNotifier {
 
   Future<void> setKioskMode(bool enabled) async {
     kioskMode = enabled;
-    if (!enabled) adminUnlocked = true;
+    // Leaving kiosk unlocks admin. Turning kiosk back on must hide it again.
+    adminUnlocked = !enabled;
     await _store.writeKioskMode(enabled);
     await applyKioskChrome(enabled);
     notifyListeners();

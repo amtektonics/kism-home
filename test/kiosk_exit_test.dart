@@ -31,6 +31,11 @@ void main() {
 
     expect(await controller.exitKioskMode('1234'), isTrue);
     expect(controller.kioskMode, isFalse);
+    expect(controller.showAdmin, isTrue);
+
+    await controller.setKioskMode(true);
+    expect(controller.kioskMode, isTrue);
+    expect(controller.showAdmin, isFalse);
     controller.dispose();
   });
 
@@ -53,5 +58,14 @@ void main() {
 
     expect(find.byTooltip('Exit kiosk mode'), findsNothing);
     expect(find.byTooltip('Settings'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Exit kiosk mode'), findsOneWidget);
+    expect(find.byTooltip('Settings'), findsNothing);
+    expect(find.byTooltip('Tasks'), findsNothing);
   });
 }

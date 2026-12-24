@@ -58,7 +58,12 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Kiosk mode'),
                 subtitle: const Text('Fullscreen board, keep screen on. Exit with the lock button, PIN, or account password.'),
                 value: controller.kioskMode,
-                onChanged: controller.setKioskMode,
+                onChanged: (enabled) async {
+                  await controller.setKioskMode(enabled);
+                  if (enabled && context.mounted) {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  }
+                },
               ),
               ListTile(
                 title: const Text('Kiosk PIN'),
